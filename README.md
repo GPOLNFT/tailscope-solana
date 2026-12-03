@@ -115,3 +115,9 @@ Live Solana onchain RWA basis/premium tracker (`NVDAx`, `SPCX`, `MU`, etc.) vs C
 Simple 3-step quick-start guide, plain-English glossary, and read-only safety guarantee (no wallet connection required).
 
 ![How to Use Guide](docs/screenshots/04-how-to-use.png)
+
+---
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
