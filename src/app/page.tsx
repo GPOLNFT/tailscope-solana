@@ -8,7 +8,9 @@ async function TerminalWithParams({
 }) {
   const params = await searchParams;
   const initialTab =
-    params.tab === "wallet" || params.tab === "rwa" ? params.tab : "backtest";
+    params.tab === "wallet" || params.tab === "rwa" || params.tab === "guide"
+      ? params.tab
+      : "backtest";
 
   return (
     <TailScopeTerminal

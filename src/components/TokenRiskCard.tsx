@@ -27,10 +27,10 @@ export function TokenRiskCard({ info }: { info: TokenSecurityInfo | null }) {
     <div className="rounded-xl border border-[#1b2735] bg-[#0d131a] p-4 space-y-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <div className="text-xs uppercase tracking-wider text-slate-400 font-mono">
+          <div className="text-xs font-semibold text-slate-300">
             Onchain Token Risk Audit
           </div>
-          <div className="text-base font-semibold text-white mt-0.5 flex items-center gap-2">
+          <div className="text-base font-bold text-white mt-0.5 flex items-center gap-2">
             <span>{info.symbol}</span>
             <span className="text-xs font-mono text-slate-400">
               {shortAddress(info.address)}

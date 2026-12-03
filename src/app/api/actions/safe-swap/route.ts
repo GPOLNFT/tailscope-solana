@@ -95,12 +95,33 @@ export async function POST(req: NextRequest) {
       ts: new Date().toISOString(),
     });
 
-    const rpcUrl =
-      process.env.NEXT_PUBLIC_SOLANA_RPC_URL ||
-      "https://api.mainnet-beta.solana.com";
-    const connection = new Connection(rpcUrl, "confirmed");
-    const { blockhash, lastValidBlockHeight } =
-      await connection.getLatestBlockhash("confirmed");
+    const rpcCandidates = [
+      process.env.NEXT_PUBLIC_SOLANA_RPC_URL,
+      "https://api.mainnet-beta.solana.com",
+      "https://solana-rpc.publicnode.com",
+    ].filter((u): u is string => Boolean(u && u.trim()));
+
+    let blockhash = "";
+    let lastValidBlockHeight = 0;
+    let lastRpcErr: unknown = null;
+
+    for (const rpcUrl of rpcCandidates) {
+      try {
+        const connection = new Connection(rpcUrl, "confirmed");
+        const latest = await connection.getLatestBlockhash("confirmed");
+        blockhash = latest.blockhash;
+        lastValidBlockHeight = latest.lastValidBlockHeight;
+        break;
+      } catch (rpcErr) {
+        lastRpcErr = rpcErr;
+      }
+    }
+
+    if (!blockhash) {
+      throw lastRpcErr instanceof Error
+        ? lastRpcErr
+        : new Error("Unable to fetch recent Solana blockhash");
+    }
 
     const tx = new Transaction({
       feePayer: account,

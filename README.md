@@ -110,3 +110,8 @@ Connected Solana wallet or pasted address audit with Execution Grade (`A–F`), 
 Live Solana onchain RWA basis/premium tracker (`NVDAx`, `SPCX`, `MU`, etc.) vs CoinGecko global RWA benchmarks + Solana RWA-paired pools with 1-click LP backtesting.
 
 ![Tokenized Assets & Long-Tail Matrix](docs/screenshots/03-rwa-matrix.png)
+
+### 4. How to Use Guide (`/?tab=guide`)
+Simple 3-step quick-start guide, plain-English glossary, and read-only safety guarantee (no wallet connection required).
+
+![How to Use Guide](docs/screenshots/04-how-to-use.png)

@@ -12,14 +12,18 @@ import {
   Database,
   Download,
   ExternalLink,
+  HelpCircle,
   Layers,
   Search,
   Share2,
   ShieldCheck,
   Wallet,
+  X,
 } from "lucide-react";
+import { HowToUseTab } from "./HowToUseTab";
 import { LpComparisonChart } from "./LpComparisonChart";
 import { OrderImpactSimulator } from "./OrderImpactSimulator";
+import { TailScopeLogo } from "./TailScopeLogo";
 import { TokenRiskCard } from "./TokenRiskCard";
 import { downloadCsv, formatPct, formatUsd, shortAddress } from "@/lib/format";
 import type {
@@ -43,7 +47,7 @@ const WalletMultiButton = dynamic(
   { ssr: false }
 );
 
-type TabId = "backtest" | "wallet" | "rwa";
+type TabId = "backtest" | "wallet" | "rwa" | "guide";
 type PoolCategory = "trending" | "rwa" | "new" | "search";
 
 interface BacktestPayload {
@@ -245,8 +249,18 @@ export function TailScopeTerminal({
     };
   }, [initialTab]);
 
+  function syncUrl(tab: TabId, poolAddr?: string) {
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    if (tab === "backtest") url.searchParams.delete("tab");
+    else url.searchParams.set("tab", tab);
+    if (poolAddr) url.searchParams.set("pool", poolAddr);
+    window.history.replaceState({}, "", url.toString());
+  }
+
   function openTab(tab: TabId) {
     setActiveTab(tab);
+    syncUrl(tab);
     if (tab === "wallet" && !walletData && !walletLoading) {
       void loadWalletAudit(walletInput);
     }
@@ -269,6 +283,7 @@ export function TailScopeTerminal({
   function jumpToPoolBacktest(poolAddr: string) {
     setSelectedPoolAddress(poolAddr);
     setActiveTab("backtest");
+    syncUrl("backtest", poolAddr);
   }
 
   const activeProvenance =
@@ -284,31 +299,14 @@ export function TailScopeTerminal({
   return (
     <div className="min-h-screen flex flex-col">
       {/* Top Header */}
-      <header className="sticky top-0 z-30 border-b border-[#192431] bg-[#070b0f]/90 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-[#192431] bg-[#070b0f]/95 backdrop-blur-md">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="h-9 w-9 rounded-lg bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-[#04130c] font-black text-base shadow-lg shadow-emerald-500/20">
-              TS
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-white tracking-tight text-base">
-                  TailScope
-                </span>
-                <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                  Solana Long-Tail Quant
-                </span>
-              </div>
-              <p className="text-[11px] text-slate-400 hidden md:block">
-                LP Reality Backtester · Swap Execution Auditor · RWA Liquidity Sizing
-              </p>
-            </div>
-          </div>
+          <TailScopeLogo />
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             {activeProvenance && (
               <div
-                className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0d131a] border border-[#1b2735] text-[11px] font-mono text-slate-300"
+                className="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#0d131a] border border-[#1b2735] text-[11px] font-mono text-slate-300"
                 title={activeProvenance.endpoints.join("\n")}
               >
                 <span
@@ -342,6 +340,13 @@ export function TailScopeTerminal({
               <Database className="w-3.5 h-3.5 text-emerald-400" />
               <span>Powered by CoinGecko</span>
             </a>
+
+            <div
+              className="hidden xl:flex items-center px-2.5 py-1.5 rounded-lg bg-emerald-500/8 border border-emerald-500/20 text-[11px] text-emerald-300"
+              title="All pool backtests, token audits, and wallet analytics work read-only without connecting a wallet."
+            >
+              Wallet Optional
+            </div>
 
             <WalletMultiButton />
           </div>
@@ -387,6 +392,19 @@ export function TailScopeTerminal({
             <Coins className="w-4 h-4" />
             3. Tokenized Assets (RWA) &amp; Long-Tail Pairs
           </button>
+
+          <button
+            type="button"
+            onClick={() => openTab("guide")}
+            className={`inline-flex items-center gap-2 px-4 py-3 text-xs font-medium border-b-2 transition whitespace-nowrap ${
+              activeTab === "guide"
+                ? "border-emerald-400 text-emerald-300"
+                : "border-transparent text-slate-400 hover:text-slate-200"
+            }`}
+          >
+            <HelpCircle className="w-4 h-4" />
+            4. How to Use
+          </button>
         </div>
       </header>
 
@@ -397,7 +415,7 @@ export function TailScopeTerminal({
             {/* Left Sidebar: Pool Discovery */}
             <aside className="lg:col-span-4 xl:col-span-3 rounded-xl border border-[#1b2735] bg-[#0d131a] p-4 space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-xs font-mono uppercase tracking-wider text-slate-300">
+                <h2 className="text-xs font-semibold text-slate-200">
                   Solana Long-Tail Explorer
                 </h2>
                 <span className="text-[11px] font-mono text-slate-500">
@@ -405,15 +423,37 @@ export function TailScopeTerminal({
                 </span>
               </div>
 
-              <form onSubmit={handlePoolSearch} className="relative">
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search token, NVDAx, Raydium..."
-                  className="w-full bg-[#070b0f] border border-[#1e2c3b] rounded-lg pl-8 pr-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-emerald-500"
-                />
+              <form onSubmit={handlePoolSearch} className="flex items-center gap-1.5">
+                <div className="relative flex-1">
+                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search token, NVDAx..."
+                    className="w-full bg-[#070b0f] border border-[#1e2c3b] rounded-lg pl-8 pr-7 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-emerald-500"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery("");
+                        setPoolCategory("trending");
+                        loadPools("trending");
+                      }}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200"
+                      title="Clear search"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+                <button
+                  type="submit"
+                  className="px-2.5 py-2 rounded-lg bg-[#14202b] hover:bg-[#1b2b3a] border border-[#243445] text-xs font-medium text-slate-200 transition"
+                >
+                  Go
+                </button>
               </form>
 
               <div className="grid grid-cols-3 gap-1.5 text-[11px] font-mono">
@@ -748,10 +788,10 @@ export function TailScopeTerminal({
                     backtestData.siblingPools.length > 0 && (
                       <div className="rounded-xl border border-[#1b2735] bg-[#0d131a] p-4">
                         <div className="flex items-center justify-between mb-3">
-                          <h3 className="text-xs font-mono uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                          <h3 className="text-xs font-semibold text-slate-200 flex items-center gap-2">
                             <Layers className="w-3.5 h-3.5 text-emerald-400" />
                             Top Solana LP Venues for{" "}
-                            {activePool?.baseTokenSymbol || "Token"} (Raydium / Orca / Meteora)
+                            {activePool?.baseTokenSymbol || "Token"} (Raydium · Orca · Meteora)
                           </h3>
                           <span className="text-[11px] font-mono text-slate-500">
                             At {feeTierBps} bps fee assumption
@@ -824,7 +864,7 @@ export function TailScopeTerminal({
                   {/* Recent Trades Feed */}
                   <div className="rounded-xl border border-[#1b2735] bg-[#0d131a] p-4">
                     <div className="flex items-center justify-between mb-3">
-                      <h3 className="text-xs font-mono uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                      <h3 className="text-xs font-semibold text-slate-200 flex items-center gap-2">
                         <Activity className="w-3.5 h-3.5 text-emerald-400" />
                         Live Onchain Pool Trades (Click Trader to Audit Wallet)
                       </h3>
@@ -1022,7 +1062,7 @@ export function TailScopeTerminal({
                 <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
                   {/* Top Token PnLs */}
                   <div className="xl:col-span-5 rounded-xl border border-[#1b2735] bg-[#0d131a] p-4">
-                    <h3 className="text-xs font-mono uppercase tracking-wider text-slate-300 mb-3">
+                    <h3 className="text-xs font-semibold text-slate-200 mb-3">
                       Top Realized PnL by Token (incl. RWAs)
                     </h3>
                     <div className="overflow-x-auto">
@@ -1067,7 +1107,7 @@ export function TailScopeTerminal({
                   {/* Trade Execution Benchmark Table */}
                   <div className="xl:col-span-7 rounded-xl border border-[#1b2735] bg-[#0d131a] p-4">
                     <div className="flex items-center justify-between mb-3">
-                      <h3 className="text-xs font-mono uppercase tracking-wider text-slate-300">
+                      <h3 className="text-xs font-semibold text-slate-200">
                         Swap-by-Swap OHLCV Benchmark Audit
                       </h3>
                       <button
@@ -1117,7 +1157,7 @@ export function TailScopeTerminal({
                             <th className="py-2 pr-2 text-right">Size</th>
                             <th className="py-2 pr-2 text-right">Exec Price</th>
                             <th className="py-2 pr-2 text-right">OHLCV Bench</th>
-                            <th className="py-2 text-right">Slippage</th>
+                            <th className="py-2 pr-3 text-right">Slippage</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-[#131d28]">
@@ -1148,7 +1188,7 @@ export function TailScopeTerminal({
                                   ? formatUsd(tr.benchmarkPriceUsd)
                                   : "—"}
                               </td>
-                              <td className="py-2 text-right tabular-nums">
+                              <td className="py-2 pr-3 text-right tabular-nums">
                                 {tr.executionSlippageBps !== null ? (
                                   <span
                                     className={
@@ -1197,7 +1237,7 @@ export function TailScopeTerminal({
                   rwaData.solanaRwaSpreads.length > 0 && (
                     <div className="rounded-xl border border-[#1b2735] bg-[#0d131a] p-4">
                       <div className="flex items-center justify-between mb-3">
-                        <h2 className="text-xs font-mono uppercase tracking-wider text-slate-300">
+                        <h2 className="text-xs font-semibold text-slate-200">
                           Solana RWA Onchain Price vs. CoinGecko Global Benchmark (Basis / Premium Tracker)
                         </h2>
                         <span className="text-[11px] font-mono text-slate-500">
@@ -1248,7 +1288,7 @@ export function TailScopeTerminal({
 
                 <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
                 <div className="xl:col-span-7 rounded-xl border border-[#1b2735] bg-[#0d131a] p-4">
-                  <h2 className="text-xs font-mono uppercase tracking-wider text-slate-300 mb-3">
+                  <h2 className="text-xs font-semibold text-slate-200 mb-3">
                     Global Tokenized RWA Benchmarks (24h Range Spread)
                   </h2>
                   <div className="overflow-x-auto">
@@ -1303,7 +1343,7 @@ export function TailScopeTerminal({
                 </div>
 
                 <div className="xl:col-span-5 rounded-xl border border-[#1b2735] bg-[#0d131a] p-4 space-y-3">
-                  <h2 className="text-xs font-mono uppercase tracking-wider text-slate-300">
+                  <h2 className="text-xs font-semibold text-slate-200">
                     Solana RWA-Paired Pools (Click to Backtest LP &amp; Impact)
                   </h2>
                   <div className="space-y-2 max-h-[520px] overflow-y-auto pr-1">
@@ -1337,6 +1377,10 @@ export function TailScopeTerminal({
               </>
             )}
           </div>
+        )}
+
+        {activeTab === "guide" && (
+          <HowToUseTab onNavigateTab={(tab) => openTab(tab)} />
         )}
       </main>
 
