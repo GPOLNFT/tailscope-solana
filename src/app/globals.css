@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+:root {
+  --background: #070b0f;
+  --foreground: #e6edf3;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Solana Wallet Adapter dark terminal overrides */
+.wallet-adapter-button {
+  background-color: #10b981 !important;
+  color: #04130c !important;
+  font-weight: 700 !important;
+  font-size: 13px !important;
+  height: 36px !important;
+  padding: 0 14px !important;
+  border-radius: 8px !important;
+  transition: background-color 150ms ease !important;
+}
+
+.wallet-adapter-button:hover {
+  background-color: #34d399 !important;
+}
