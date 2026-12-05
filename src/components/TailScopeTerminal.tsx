@@ -765,16 +765,17 @@ export function TailScopeTerminal({
 
                   <div>
                     <label className="block text-slate-400 mb-1">
-                      Pool Fee Tier
+                      Assumed Pool Fee Tier
                     </label>
                     <select
                       value={feeTierBps}
                       onChange={(e) => setFeeTierBps(Number(e.target.value))}
                       className="w-full bg-[#070b0f] border border-[#1e2c3b] rounded-lg px-3 py-2 font-mono text-slate-100 focus:outline-none focus:border-emerald-500"
                     >
-                      <option value={10}>0.10% (10 bps)</option>
-                      <option value={25}>0.25% (25 bps · Raydium)</option>
-                      <option value={30}>0.30% (30 bps · Orca)</option>
+                      <option value={10}>0.10% (10 bps · Tight)</option>
+                      <option value={20}>0.20% (20 bps · Dynamic/Meteora)</option>
+                      <option value={25}>0.25% (25 bps · Standard AMM)</option>
+                      <option value={30}>0.30% (30 bps · Standard CLMM)</option>
                       <option value={100}>1.00% (100 bps · Long-Tail)</option>
                     </select>
                   </div>
@@ -828,8 +829,13 @@ export function TailScopeTerminal({
                       <div className="text-xl font-bold font-mono text-emerald-300 mt-1 tabular-nums">
                         +{formatUsd(bt.cumulativeFeesUsd)}
                       </div>
-                      <div className="text-[11px] font-mono text-slate-400 mt-1 tabular-nums">
-                        Est. Fee APR: {bt.annualizedFeeAprPct.toFixed(1)}%
+                      <div
+                        className="text-[11px] font-mono text-slate-400 mt-1 tabular-nums"
+                        title="Annualized run-rate from the selected backtest window; short 72h volume spikes can overstate long-term APR."
+                      >
+                        {timeframe === "hour"
+                          ? `72h run-rate APR (short window): ${bt.annualizedFeeAprPct.toFixed(1)}%`
+                          : `30d annualized APR est.: ${bt.annualizedFeeAprPct.toFixed(1)}%`}
                       </div>
                     </div>
 
