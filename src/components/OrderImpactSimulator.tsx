@@ -53,9 +53,9 @@ export function OrderImpactSimulator({ pool }: { pool: PoolSummary }) {
 
     try {
       const res = await fetch(
-        `/api/actions/safe-swap?pool=${encodeURIComponent(
-          pool.name
-        )}&reserve=${Math.round(pool.reserveUsd)}&orderUsd=${Math.round(orderUsd)}`,
+        `/api/actions/safe-swap?poolAddress=${encodeURIComponent(
+          pool.address
+        )}&orderUsd=${Math.round(orderUsd)}`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -130,9 +130,9 @@ export function OrderImpactSimulator({ pool }: { pool: PoolSummary }) {
   function handleCopyBlink() {
     const origin =
       typeof window !== "undefined" ? window.location.origin : "http://localhost:3000";
-    const blinkUrl = `${origin}/api/actions/safe-swap?pool=${encodeURIComponent(
-      pool.name
-    )}&reserve=${Math.round(pool.reserveUsd)}`;
+    const blinkUrl = `${origin}/api/actions/safe-swap?poolAddress=${encodeURIComponent(
+      pool.address
+    )}`;
     navigator.clipboard?.writeText(blinkUrl);
     setCopiedBlink(true);
     setTimeout(() => setCopiedBlink(false), 2000);
@@ -233,7 +233,7 @@ export function OrderImpactSimulator({ pool }: { pool: PoolSummary }) {
           className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-xs font-medium text-emerald-200 transition disabled:opacity-50"
         >
           <Shield className="w-3.5 h-3.5" />
-          {busy ? "Preparing..." : "Sign Onchain Memo"}
+          {busy ? "Verifying Pool..." : "Sign Verified Risk Snapshot"}
         </button>
 
         <button
@@ -255,6 +255,10 @@ export function OrderImpactSimulator({ pool }: { pool: PoolSummary }) {
           {copiedBlink ? "Blink URL Copied!" : "Copy Blink URL"}
         </button>
       </div>
+
+      <p className="text-[11px] text-slate-500 leading-relaxed">
+        Constant-product (<code className="text-slate-400">x*y=k</code>) liquidity depth estimate from CoinGecko <code className="text-slate-400">reserve_in_usd</code>; actual CLMM/aggregator fills may vary. Risk Snapshot records a server-verified CoinGecko reserve &amp; impact log via Solana Memo—not a trade execution guarantee.
+      </p>
 
       {txStatus && (
         <div className="flex items-center gap-2 text-xs text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 rounded-lg p-2.5 font-mono">

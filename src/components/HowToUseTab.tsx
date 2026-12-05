@@ -160,10 +160,13 @@ export function HowToUseTab({ onNavigateTab }: Props) {
             </p>
           </div>
           <div className="rounded-lg bg-[#090e14] border border-[#18222e] p-3">
-            <div className="font-semibold text-slate-200">Slippage in Basis Points (bps)</div>
+            <div className="font-semibold text-slate-200">
+              Est. Execution Deviation (bps)
+            </div>
             <p className="text-slate-400 mt-1">
-              100 bps = 1.00%. Negative bps (e.g. -85 bps) means a swap executed worse than the
-              pool&apos;s hourly OHLCV price benchmark.
+              100 bps = 1.00%. Compares executed swap price against the nearest CoinGecko hourly
+              pool OHLCV close as an estimated execution deviation benchmark (not tick-level quote
+              slippage).
             </p>
           </div>
           <div className="rounded-lg bg-[#090e14] border border-[#18222e] p-3">

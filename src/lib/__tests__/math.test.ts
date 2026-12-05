@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   computeAmmPriceImpactPct,
+  computeClmmPositionValue,
   computeFullRangeIlRatio,
   computeMaxSafeOrderUsd,
   computePoolVenueMetrics,
@@ -91,5 +92,18 @@ describe("TailScope quantitative risk & LP math", () => {
     const spread = computeRwaPremiumBps(147.34, 145.88);
     expect(spread.premiumBps).toBe(100);
     expect(spread.premiumPct).toBeCloseTo(1.0, 1);
+  });
+
+  it("matches exact full-range x*y=k and caps CLMM upside at upper range bound", () => {
+    // Full range at 2x price: HODL = 1500, LP = 1000 * sqrt(2) = 1414.2136 (IL = -5.719%)
+    const fullVal = computeClmmPositionValue(1000, 2, 0, Number.POSITIVE_INFINITY);
+    expect(fullVal).toBeCloseTo(1000 * Math.SQRT2, 4);
+
+    // Concentrated [1/1.5, 1.5] when price hits 2.0 (> 1.5 upper bound):
+    // Value locks at 100% quote USD once above upper bound (strictly < 1500 HODL)
+    const clmmAt15 = computeClmmPositionValue(1000, 1.5, 1 / 1.5, 1.5);
+    const clmmAt20 = computeClmmPositionValue(1000, 2.0, 1 / 1.5, 1.5);
+    expect(clmmAt20).toBeCloseTo(clmmAt15, 6);
+    expect(clmmAt20).toBeLessThan(1500);
   });
 });

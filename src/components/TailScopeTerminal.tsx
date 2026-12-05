@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { useWallet } from "@solana/wallet-adapter-react";
 import {
   Activity,
+  AlertTriangle,
   ArrowRight,
   BarChart3,
   BookOpen,
@@ -14,6 +15,7 @@ import {
   ExternalLink,
   HelpCircle,
   Layers,
+  RefreshCw,
   Search,
   Share2,
   ShieldCheck,
@@ -67,10 +69,14 @@ export function TailScopeTerminal({
   initialPool,
   initialTab = "backtest",
   initialWallet,
+  initialPools,
+  initialBacktest,
 }: {
   initialPool?: string;
   initialTab?: TabId;
   initialWallet?: string;
+  initialPools?: PoolSummary[];
+  initialBacktest?: BacktestPayload;
 }) {
   const { publicKey } = useWallet();
   const [activeTab, setActiveTab] = useState<TabId>(initialTab);
@@ -78,8 +84,9 @@ export function TailScopeTerminal({
   // Pool explorer state
   const [poolCategory, setPoolCategory] = useState<PoolCategory>("trending");
   const [searchQuery, setSearchQuery] = useState("");
-  const [pools, setPools] = useState<PoolSummary[]>([]);
-  const [poolsLoading, setPoolsLoading] = useState(true);
+  const [pools, setPools] = useState<PoolSummary[]>(initialPools ?? []);
+  const [poolsLoading, setPoolsLoading] = useState(!initialPools);
+  const [poolsError, setPoolsError] = useState<string | null>(null);
   const [selectedPoolAddress, setSelectedPoolAddress] = useState<string>(
     initialPool || DEFAULT_POOL_ADDRESS
   );
@@ -89,8 +96,14 @@ export function TailScopeTerminal({
   const [timeframe, setTimeframe] = useState<"hour" | "day">("hour");
   const [feeTierBps, setFeeTierBps] = useState<number>(25);
   const [rangeMultiplier, setRangeMultiplier] = useState<number>(1);
-  const [backtestData, setBacktestData] = useState<BacktestPayload | null>(null);
-  const [loadedBacktestKey, setLoadedBacktestKey] = useState<string>("");
+  const defaultKey = `${initialPool || DEFAULT_POOL_ADDRESS}:hour:2500:25:1`;
+  const [backtestData, setBacktestData] = useState<BacktestPayload | null>(
+    initialBacktest ?? null
+  );
+  const [loadedBacktestKey, setLoadedBacktestKey] = useState<string>(
+    initialBacktest ? defaultKey : ""
+  );
+  const [backtestError, setBacktestError] = useState<string | null>(null);
   const [showFormula, setShowFormula] = useState(false);
 
   // Wallet audit state
@@ -122,15 +135,21 @@ export function TailScopeTerminal({
   const loadPools = useCallback(
     async (cat: PoolCategory, query?: string) => {
       setPoolsLoading(true);
+      setPoolsError(null);
       try {
         const qs = new URLSearchParams({ category: cat });
         if (query) qs.set("query", query);
         const res = await fetch(`/api/pools?${qs.toString()}`);
+        if (!res.ok) throw new Error(`Pool feed returned HTTP ${res.status}`);
         const json = (await res.json()) as {
           pools: PoolSummary[];
           provenance: ProvenanceInfo;
         };
         setPools(json.pools || []);
+      } catch (err) {
+        setPoolsError(
+          err instanceof Error ? err.message : "Failed to load Solana pools."
+        );
       } finally {
         setPoolsLoading(false);
       }
@@ -170,24 +189,35 @@ export function TailScopeTerminal({
   }, []);
 
   useEffect(() => {
+    if (initialPools && initialPools.length > 0) return;
     let cancelled = false;
     fetch("/api/pools?category=trending")
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
       .then((json: { pools: PoolSummary[]; provenance: ProvenanceInfo }) => {
         if (!cancelled) {
           setPools(json.pools || []);
+          setPoolsError(null);
           setPoolsLoading(false);
         }
       })
-      .catch(() => {
-        if (!cancelled) setPoolsLoading(false);
+      .catch((err) => {
+        if (!cancelled) {
+          setPoolsError(
+            err instanceof Error ? err.message : "Unable to load pools."
+          );
+          setPoolsLoading(false);
+        }
       });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [initialPools]);
 
   useEffect(() => {
+    if (loadedBacktestKey === backtestKey && backtestData) return;
     let cancelled = false;
     const limit = timeframe === "hour" ? 72 : 30;
     const qs = new URLSearchParams({
@@ -199,15 +229,24 @@ export function TailScopeTerminal({
       range: String(rangeMultiplier),
     });
     fetch(`/api/backtest?${qs.toString()}`)
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
       .then((json: BacktestPayload) => {
         if (!cancelled) {
           setBacktestData(json);
+          setBacktestError(null);
           setLoadedBacktestKey(backtestKey);
         }
       })
-      .catch(() => {
-        if (!cancelled) setLoadedBacktestKey(backtestKey);
+      .catch((err) => {
+        if (!cancelled) {
+          setBacktestError(
+            err instanceof Error ? err.message : "Failed to run backtest."
+          );
+          setLoadedBacktestKey(backtestKey);
+        }
       });
     return () => {
       cancelled = true;
@@ -219,6 +258,8 @@ export function TailScopeTerminal({
     feeTierBps,
     rangeMultiplier,
     backtestKey,
+    loadedBacktestKey,
+    backtestData,
   ]);
 
   useEffect(() => {
@@ -410,6 +451,38 @@ export function TailScopeTerminal({
 
       {/* Main Content */}
       <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6">
+        {activeProvenance?.mode === "fallback" && (
+          <div className="mb-5 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs text-amber-200">
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
+              <span>
+                <strong>Demo Fallback Data Active:</strong> Live CoinGecko upstream is temporarily unreachable ({activeProvenance.note || "network error"}). Numbers shown below are synthetic fallback data, not live market quotes.
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                void loadPools(poolCategory, searchQuery || undefined);
+                setLoadedBacktestKey("");
+              }}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 font-mono text-amber-100"
+            >
+              <RefreshCw className="w-3 h-3" /> Retry Live API
+            </button>
+          </div>
+        )}
+        {backtestError && (
+          <div className="mb-5 rounded-xl border border-rose-500/35 bg-rose-500/10 px-4 py-3 flex items-center justify-between gap-3 text-xs text-rose-200">
+            <span>{backtestError}</span>
+            <button
+              type="button"
+              onClick={() => setLoadedBacktestKey("")}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 font-mono"
+            >
+              <RefreshCw className="w-3 h-3" /> Retry
+            </button>
+          </div>
+        )}
         {activeTab === "backtest" && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Left Sidebar: Pool Discovery */}
@@ -486,6 +559,17 @@ export function TailScopeTerminal({
                 {poolsLoading ? (
                   <div className="text-xs text-slate-400 py-8 text-center font-mono">
                     Loading Solana pools...
+                  </div>
+                ) : poolsError ? (
+                  <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-200 space-y-2 text-center">
+                    <div>{poolsError}</div>
+                    <button
+                      type="button"
+                      onClick={() => void loadPools(poolCategory, searchQuery || undefined)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-rose-500/20 hover:bg-rose-500/30 font-mono"
+                    >
+                      <RefreshCw className="w-3 h-3" /> Retry
+                    </button>
                   </div>
                 ) : pools.length === 0 ? (
                   <div className="text-xs text-slate-400 py-8 text-center">
@@ -623,15 +707,19 @@ export function TailScopeTerminal({
                 {showFormula && (
                   <div className="rounded-lg bg-[#070b0f] border border-[#1c2836] p-3 text-xs space-y-1.5 font-mono text-slate-300">
                     <div>
-                      <span className="text-emerald-400">IL Formula:</span>{" "}
+                      <span className="text-emerald-400">Full-Range x*y=k:</span>{" "}
                       IL(r) = (2 * sqrt(r) / (1 + r)) - 1, where r = Close_t / Entry_0
                     </div>
                     <div>
-                      <span className="text-emerald-400">Fee Share:</span>{" "}
-                      Fee_t = CandleVolumeUSD * (FeeTierBps / 10,000) * (Capital / ReserveUSD) * RangeMultiplier (0 when out-of-range)
+                      <span className="text-emerald-400">CLMM [Pa, Pb] Inventory:</span>{" "}
+                      V(r) = L*(1/sqrt(r_c) - 1/sqrt(r_b))*r + L*(sqrt(r_c) - sqrt(r_a)) clamped to [Pa, Pb]
                     </div>
                     <div>
-                      <span className="text-emerald-400">Price Impact:</span>{" "}
+                      <span className="text-emerald-400">Est. Fee Scenario:</span>{" "}
+                      Fee_t = CandleVolUSD * (FeeBps / 10,000) * (Capital / ReserveUSD) * ScenarioMult (0 when out-of-range; tick-level liquidity distribution not in OHLCV)
+                    </div>
+                    <div>
+                      <span className="text-emerald-400">Est. AMM Price Impact:</span>{" "}
                       Impact = OrderUSD / ((ReserveUSD / 2) + OrderUSD)
                     </div>
                     {backtestData?.provenance && (
@@ -701,8 +789,8 @@ export function TailScopeTerminal({
                       className="w-full bg-[#070b0f] border border-[#1e2c3b] rounded-lg px-3 py-2 font-mono text-slate-100 focus:outline-none focus:border-emerald-500"
                     >
                       <option value={1}>Full Range (x*y=k)</option>
-                      <option value={2}>2x CLMM (±50% band)</option>
-                      <option value={4}>4x Tight CLMM (±20% band)</option>
+                      <option value={2}>2x Est. CLMM Scenario (±50%)</option>
+                      <option value={4}>4x Est. CLMM Scenario (±20%)</option>
                     </select>
                   </div>
                 </div>
@@ -942,10 +1030,10 @@ export function TailScopeTerminal({
               <div>
                 <h1 className="text-lg font-bold text-white flex items-center gap-2">
                   <ShieldCheck className="w-5 h-5 text-emerald-400" />
-                  Solana Wallet Execution Quality &amp; Slippage Auditor
+                  Solana Wallet Execution Quality &amp; 1h OHLCV Deviation Auditor
                 </h1>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Benchmarks executed DEX swaps against CoinGecko hourly pool OHLCV candles to uncover slippage drag &amp; realized PnL.
+                  Benchmarks executed DEX swaps against the nearest CoinGecko hourly pool OHLCV close as an estimated execution deviation metric (not tick-level quote slippage).
                 </p>
               </div>
 
@@ -1007,7 +1095,7 @@ export function TailScopeTerminal({
 
                   <div className="rounded-xl border border-[#1b2735] bg-[#0d131a] p-4">
                     <div className="text-xs text-slate-400">
-                      Est. Slippage Drag
+                      Est. Execution Drag (vs. 1h)
                     </div>
                     <div className="text-xl font-bold font-mono text-amber-300 mt-1 tabular-nums">
                       -{formatUsd(walletData.audit.totalEstimatedDragUsd)}
@@ -1157,7 +1245,7 @@ export function TailScopeTerminal({
                             <th className="py-2 pr-2 text-right">Size</th>
                             <th className="py-2 pr-2 text-right">Exec Price</th>
                             <th className="py-2 pr-2 text-right">OHLCV Bench</th>
-                            <th className="py-2 pr-3 text-right">Slippage</th>
+                            <th className="py-2 pr-3 text-right">Est. Dev (1h)</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-[#131d28]">

@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import {
   computePoolVenueMetrics,
   computeRwaPremiumBps,
@@ -72,7 +73,9 @@ async function fetchCg<T>(
   ttlSeconds = 60
 ): Promise<{ data: T; mode: DataMode; cacheHit: boolean; endpoint: string }> {
   const { baseUrl, headers, mode } = getApiConfig();
-  const cacheKey = `${mode}:${path}`;
+  const rawKey = headers["x-cg-pro-api-key"] || headers["x-cg-demo-api-key"] || "anon";
+  const keyScope = crypto.createHash("sha256").update(rawKey).digest("hex").slice(0, 8);
+  const cacheKey = `${mode}:${keyScope}:${path}`;
   const now = Date.now();
   const existing = cache.get(cacheKey);
   if (existing && existing.expiresAt > now) {
@@ -228,6 +231,32 @@ export async function getSolanaPools(
       },
     };
   }
+}
+
+export async function verifySolanaPoolSnapshot(poolAddress: string): Promise<{
+  poolAddress: string;
+  poolName: string;
+  dex: string;
+  reserveUsd: number;
+  basePriceUsd: number;
+  mode: DataMode;
+  verifiedAt: string;
+}> {
+  const poolPath = `/onchain/networks/solana/pools/${poolAddress}`;
+  const res = await fetchCg<{ data: RawPoolItem }>(poolPath, 30);
+  const pool = normalizePool(res.data.data);
+  if (!pool.address || pool.reserveUsd <= 0) {
+    throw new Error("Pool reserve could not be verified on CoinGecko");
+  }
+  return {
+    poolAddress: pool.address,
+    poolName: pool.name,
+    dex: pool.dex,
+    reserveUsd: pool.reserveUsd,
+    basePriceUsd: pool.basePriceUsd,
+    mode: res.mode,
+    verifiedAt: new Date().toISOString(),
+  };
 }
 
 export async function getPoolDeepAnalysis(params: {

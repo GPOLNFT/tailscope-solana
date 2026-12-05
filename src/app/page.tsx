@@ -1,5 +1,8 @@
 import React, { Suspense } from "react";
 import { TailScopeTerminal } from "@/components/TailScopeTerminal";
+import { getPoolDeepAnalysis, getSolanaPools } from "@/lib/coingecko";
+
+const DEFAULT_POOL_ADDRESS = "zxTpi4BtaWX3mgdAPoezkMD1hxx8CdeCfrqXMWvSCLX";
 
 async function TerminalWithParams({
   searchParams,
@@ -11,12 +14,27 @@ async function TerminalWithParams({
     params.tab === "wallet" || params.tab === "rwa" || params.tab === "guide"
       ? params.tab
       : "backtest";
+  const targetPool = params.pool?.trim() || DEFAULT_POOL_ADDRESS;
+
+  const [poolsRes, backtestRes] = await Promise.all([
+    getSolanaPools("trending").catch(() => null),
+    getPoolDeepAnalysis({
+      poolAddress: targetPool,
+      timeframe: "hour",
+      limit: 72,
+      capitalUsd: 2500,
+      feeTierBps: 25,
+      rangeMultiplier: 1,
+    }).catch(() => null),
+  ]);
 
   return (
     <TailScopeTerminal
-      initialPool={params.pool}
+      initialPool={targetPool}
       initialTab={initialTab}
       initialWallet={params.wallet}
+      initialPools={poolsRes?.pools}
+      initialBacktest={backtestRes ?? undefined}
     />
   );
 }

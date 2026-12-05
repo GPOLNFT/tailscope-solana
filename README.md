@@ -48,9 +48,21 @@ TailScope relies on CoinGecko's Analyst / Onchain API (`src/lib/coingecko.ts`) w
 
 ## How Solana is used
 
-* **Solana Wallet Standard Integration (`src/components/SolanaProvider.tsx`):** Users connect Phantom, Solflare, Backpack, or any Wallet Standard wallet to load their real Solana trading history and sign transactions.
-* **Solana Onchain Market & Token Security Coverage:** Analyzes Solana DEX pools (Raydium, Orca, Meteora, PumpSwap), SPL token authorities (`mint_authority`, `freeze_authority`), and Solana wallet PnL/swaps.
-* **Solana Actions / Blinks Pre-Trade Attestation (`src/app/api/actions/safe-swap/route.ts` & `src/app/actions.json/route.ts`):** Constructs a verifiable Solana Memo Program (`MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr`) transaction recording the CoinGecko-verified pool reserve depth, planned order size, and max `<=1%` impact cap before routing swaps via Jupiter.
+* **Solana Wallet Standard Integration (`src/components/SolanaProvider.tsx`):** Users connect Phantom, Solflare, Backpack, or any Wallet Standard wallet to load their real Solana trading history and sign transactions (100% optional—all analytics also run read-only without connecting).
+* **Solana Onchain Market & Token Security Coverage:** Evaluates Solana DEX pools (Raydium, Orca, Meteora, PumpSwap), SPL token authorities (`mint_authority`, `freeze_authority`), and Solana wallet PnL/swaps.
+* **Solana Actions / Blinks Verified Risk Snapshot (`src/app/api/actions/safe-swap/route.ts` & `src/app/actions.json/route.ts`):** Re-fetches authoritative pool reserves directly from CoinGecko on the server by `poolAddress`, validates order bounds, and constructs a Solana Memo Program (`MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr`) `VerifiedRiskSnapshot` transaction with timestamp and AMM impact estimate before routing swaps via Jupiter.
+
+---
+
+## Quantitative Math & Verification (`src/lib/math.ts`)
+
+All financial metrics are deterministic and verified by unit tests in `src/lib/__tests__/math.test.ts` (`npx vitest run`):
+
+* **Full-Range `x*y=k` Impermanent Loss:** `IL(r) = (2 * sqrt(r) / (1 + r)) - 1` where `r = Close_t / Entry_0` (e.g., `2x` price move = `-5.719%`).
+* **Concentrated Liquidity (`[Pa, Pb]`) Inventory Valuation:** Closed-form CLMM position value `V(r) = L * (1/sqrt(r_c) - 1/sqrt(r_b)) * r + L * (sqrt(r_c) - sqrt(r_a))` clamped to `[Pa, Pb]`, cleanly locking into 100% single-asset exposure outside the range. Concentrated fee yield is explicitly labeled as an *Estimated CLMM Scenario* since CoinGecko OHLCV does not expose tick-level TVL distribution.
+* **AMM Depth & Safe Order Cap:** Estimates constant-product price impact via `Impact = OrderUSD / ((ReserveUSD / 2) + OrderUSD)` and solves the inverse for `<= 1.0%` and `<= 2.5%` caps (depth estimate, not an execution guarantee).
+* **Wallet Execution Benchmark:** Compares executed DEX swap USD prices against the nearest CoinGecko hourly pool OHLCV close (`Est. Execution Deviation vs. 1h OHLCV` in bps).
+* **Hackathon Build Window:** Built from scratch starting **1 Dec 2026** specifically for the CoinGecko × Superteam Long Tail Hackathon.
 
 ---
 

@@ -46,8 +46,36 @@ export function computeMaxSafeOrderUsd(reserveUsd: number, targetImpactPct: numb
 }
 
 /**
+ * Computes closed-form concentrated liquidity (CLMM) position value excluding fees
+ * over symmetric price range [1/rangeFactor, rangeFactor] around entry price P_0.
+ * Reduces identically to constant-product (x*y=k) when isConcentrated is false.
+ */
+export function computeClmmPositionValue(
+  capitalUsd: number,
+  priceRatio: number,
+  lowerRatio: number,
+  upperRatio: number
+): number {
+  if (capitalUsd <= 0 || priceRatio <= 0) return 0;
+  if (lowerRatio <= 0 && !Number.isFinite(upperRatio)) {
+    return capitalUsd * Math.sqrt(priceRatio);
+  }
+  const sqrtRa = Math.sqrt(lowerRatio);
+  const sqrtRb = Math.sqrt(upperRatio);
+  const v0 = 2 - sqrtRa - 1 / sqrtRb;
+  if (v0 <= 0) return 0;
+  const liquidity = capitalUsd / v0;
+  const clamped = Math.min(upperRatio, Math.max(lowerRatio, priceRatio));
+  const sqrtRc = Math.sqrt(clamped);
+  const baseQty = liquidity * (1 / sqrtRc - 1 / sqrtRb);
+  const quoteQty = liquidity * (sqrtRc - sqrtRa);
+  return baseQty * priceRatio + quoteQty;
+}
+
+/**
  * Simulates survivorship-bias-free LP performance across historical pool OHLCV candles.
- * Compares 50/50 HODL vs. constant-product / concentrated LP (Fees - Impermanent Loss).
+ * Compares 50/50 HODL vs. constant-product (x*y=k) or closed-form CLMM [Pa, Pb] inventory
+ * plus estimated volume-share fee yield.
  */
 export function simulateLpBacktest(
   candlesInput: Array<{
@@ -90,13 +118,16 @@ export function simulateLpBacktest(
   const effectiveReserve = Math.max(params.reserveUsd, params.capitalUsd * 2, 1000);
   const capitalShare = params.capitalUsd / effectiveReserve;
 
-  // Concentrated range bounds centered around entryPrice when rangeMultiplier > 1
-  // e.g. rangeMultiplier = 2 => [entryPrice / 1.5, entryPrice * 1.5], 4 => [entryPrice / 1.2, entryPrice * 1.2]
+  // Symmetric CLMM bounds around entryPrice:
+  // rangeMultiplier = 1 => full-range [0, Inf]
+  // rangeMultiplier = 2 => [P0 / 1.5, P0 * 1.5]
+  // rangeMultiplier = 4 => [P0 / 1.2, P0 * 1.2]
   const isConcentrated = params.rangeMultiplier > 1;
-  const bandSpan = params.rangeMultiplier >= 4 ? 0.2 : params.rangeMultiplier >= 2 ? 0.5 : 10;
-  const lowerBound = isConcentrated ? entryPrice / (1 + bandSpan) : 0;
-  const upperBound = isConcentrated ? entryPrice * (1 + bandSpan) : Number.POSITIVE_INFINITY;
-  const ilMagnifier = isConcentrated ? Math.min(2.2, 1 + (params.rangeMultiplier - 1) * 0.35) : 1;
+  const bandFactor = params.rangeMultiplier >= 4 ? 1.2 : params.rangeMultiplier >= 2 ? 1.5 : 1;
+  const lowerRatio = isConcentrated ? 1 / bandFactor : 0;
+  const upperRatio = isConcentrated ? bandFactor : Number.POSITIVE_INFINITY;
+  const lowerBound = isConcentrated ? entryPrice * lowerRatio : 0;
+  const upperBound = isConcentrated ? entryPrice * upperRatio : Number.POSITIVE_INFINITY;
 
   let cumulativeFeesUsd = 0;
   let peakLpValue = params.capitalUsd;
@@ -105,10 +136,6 @@ export function simulateLpBacktest(
 
   const timeline: LpTimelinePoint[] = candles.map((c) => {
     const ratio = c.close / entryPrice;
-    const clampedRatio = isConcentrated
-      ? Math.min(upperBound / entryPrice, Math.max(lowerBound / entryPrice, ratio))
-      : ratio;
-
     const inRange = c.close >= lowerBound && c.close <= upperBound;
     if (inRange) inRangeCandles += 1;
 
@@ -118,10 +145,14 @@ export function simulateLpBacktest(
     cumulativeFeesUsd += feeEarned;
 
     const hodlValueUsd = params.capitalUsd * (0.5 * ratio + 0.5);
-    const fullRangeIlRatio = computeFullRangeIlRatio(clampedRatio);
-    const adjustedIlRatio = Math.max(-0.95, fullRangeIlRatio * ilMagnifier);
-    const lpValueWithoutFeesUsd = hodlValueUsd * (1 + adjustedIlRatio);
+    const lpValueWithoutFeesUsd = computeClmmPositionValue(
+      params.capitalUsd,
+      ratio,
+      lowerRatio,
+      upperRatio
+    );
     const impermanentLossUsd = lpValueWithoutFeesUsd - hodlValueUsd;
+    const adjustedIlRatio = hodlValueUsd > 0 ? impermanentLossUsd / hodlValueUsd : 0;
     const netLpValueUsd = lpValueWithoutFeesUsd + cumulativeFeesUsd;
 
     if (netLpValueUsd > peakLpValue) peakLpValue = netLpValueUsd;

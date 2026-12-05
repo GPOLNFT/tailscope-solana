@@ -5,11 +5,13 @@ import {
   Transaction,
   TransactionInstruction,
 } from "@solana/web3.js";
+import { verifySolanaPoolSnapshot } from "@/lib/coingecko";
 import { computeAmmPriceImpactPct, computeMaxSafeOrderUsd } from "@/lib/math";
 
 const MEMO_PROGRAM_ID = new PublicKey(
   "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"
 );
+const DEFAULT_POOL_ADDRESS = "zxTpi4BtaWX3mgdAPoezkMD1hxx8CdeCfrqXMWvSCLX";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -17,82 +19,129 @@ const CORS_HEADERS = {
   "Access-Control-Allow-Headers": "Content-Type, Authorization, Accept-Encoding",
 };
 
+function isValidSolanaAddress(addr: string): boolean {
+  return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(addr);
+}
+
 export async function OPTIONS() {
   return new NextResponse(null, { status: 204, headers: CORS_HEADERS });
 }
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
-  const pool = searchParams.get("pool") || "STONK/SOL";
-  const reserveUsd = Number(searchParams.get("reserve")) || 500000;
-  const maxSafe1Pct = Math.round(computeMaxSafeOrderUsd(reserveUsd, 1));
+  const poolAddress = (
+    searchParams.get("poolAddress") || DEFAULT_POOL_ADDRESS
+  ).trim();
 
-  return NextResponse.json(
-    {
-      title: `TailScope Safe-Size Pre-Trade Attestation (${pool})`,
-      icon: "https://www.coingecko.com/favicon.ico",
-      description: `Record an onchain Solana Memo attestation certifying pool liquidity depth ($${Math.round(
-        reserveUsd
-      ).toLocaleString("en-US")}) and max <=1% impact order size ($${maxSafe1Pct.toLocaleString(
-        "en-US"
-      )}) powered by CoinGecko Onchain API.`,
-      label: "Sign Risk Attestation",
-      links: {
-        actions: [
-          {
-            label: `Attest <=1% Impact ($${maxSafe1Pct.toLocaleString("en-US")})`,
-            href: `/api/actions/safe-swap?pool=${encodeURIComponent(
-              pool
-            )}&reserve=${reserveUsd}&orderUsd=${maxSafe1Pct}`,
-          },
-          {
-            label: "Custom Order Size Check",
-            href: `/api/actions/safe-swap?pool=${encodeURIComponent(
-              pool
-            )}&reserve=${reserveUsd}&orderUsd={orderUsd}`,
-            parameters: [
-              {
-                name: "orderUsd",
-                label: "Planned order size in USD",
-                required: true,
-              },
-            ],
-          },
-        ],
+  if (!isValidSolanaAddress(poolAddress)) {
+    return NextResponse.json(
+      { error: "Invalid Solana poolAddress format." },
+      { status: 400, headers: CORS_HEADERS }
+    );
+  }
+
+  try {
+    const verified = await verifySolanaPoolSnapshot(poolAddress);
+    const maxSafe1Pct = Math.round(
+      computeMaxSafeOrderUsd(verified.reserveUsd, 1)
+    );
+
+    return NextResponse.json(
+      {
+        title: `TailScope Verified Risk Snapshot (${verified.poolName})`,
+        icon: "https://www.coingecko.com/favicon.ico",
+        description: `Record an onchain Solana Memo snapshot certifying server-verified CoinGecko pool reserve ($${Math.round(
+          verified.reserveUsd
+        ).toLocaleString("en-US")}) and estimated <=1% impact cap ($${maxSafe1Pct.toLocaleString(
+          "en-US"
+        )}). Estimate only; not a trade execution guarantee.`,
+        label: "Sign Verified Risk Snapshot",
+        links: {
+          actions: [
+            {
+              label: `Snapshot <=1% Cap ($${maxSafe1Pct.toLocaleString("en-US")})`,
+              href: `/api/actions/safe-swap?poolAddress=${encodeURIComponent(
+                verified.poolAddress
+              )}&orderUsd=${maxSafe1Pct}`,
+            },
+            {
+              label: "Custom Order Size Snapshot",
+              href: `/api/actions/safe-swap?poolAddress=${encodeURIComponent(
+                verified.poolAddress
+              )}&orderUsd={orderUsd}`,
+              parameters: [
+                {
+                  name: "orderUsd",
+                  label: "Planned order size in USD (10 - 10,000,000)",
+                  required: true,
+                },
+              ],
+            },
+          ],
+        },
       },
-    },
-    { headers: CORS_HEADERS }
-  );
+      { headers: CORS_HEADERS }
+    );
+  } catch (err) {
+    return NextResponse.json(
+      {
+        error:
+          err instanceof Error
+            ? err.message
+            : "Failed to verify pool snapshot from CoinGecko",
+      },
+      { status: 502, headers: CORS_HEADERS }
+    );
+  }
 }
 
 export async function POST(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
-    const pool = searchParams.get("pool") || "STONK/SOL";
-    const reserveUsd = Number(searchParams.get("reserve")) || 500000;
-    const orderUsd = Number(searchParams.get("orderUsd")) || 1000;
-    const body = (await req.json()) as { account?: string };
+    const poolAddress = (
+      searchParams.get("poolAddress") || DEFAULT_POOL_ADDRESS
+    ).trim();
+    const orderUsdRaw = Number(searchParams.get("orderUsd"));
+    const orderUsd =
+      Number.isFinite(orderUsdRaw) && orderUsdRaw >= 10
+        ? Math.min(10_000_000, orderUsdRaw)
+        : 1000;
 
-    if (!body.account) {
+    if (!isValidSolanaAddress(poolAddress)) {
       return NextResponse.json(
-        { error: "Missing Solana account public key." },
+        { error: "Invalid Solana poolAddress format." },
         { status: 400, headers: CORS_HEADERS }
       );
     }
 
+    const body = (await req.json()) as { account?: string };
+    if (!body.account || !isValidSolanaAddress(body.account)) {
+      return NextResponse.json(
+        { error: "Missing or invalid Solana account public key." },
+        { status: 400, headers: CORS_HEADERS }
+      );
+    }
+
+    // Re-fetch authoritative pool reserve directly from CoinGecko server-side
+    const verified = await verifySolanaPoolSnapshot(poolAddress);
+
     const account = new PublicKey(body.account);
-    const impactPct = computeAmmPriceImpactPct(orderUsd, reserveUsd);
-    const maxSafe = computeMaxSafeOrderUsd(reserveUsd, 1);
+    const impactPct = computeAmmPriceImpactPct(orderUsd, verified.reserveUsd);
+    const maxSafe = computeMaxSafeOrderUsd(verified.reserveUsd, 1);
 
     const memoText = JSON.stringify({
       app: "TailScope",
-      pool,
-      reserveUsd: Math.round(reserveUsd),
-      orderUsd: Math.round(orderUsd),
-      estImpactPct: Number(impactPct.toFixed(3)),
-      max1PctOrderUsd: Math.round(maxSafe),
+      type: "VerifiedRiskSnapshot",
+      poolAddress: verified.poolAddress,
+      pool: verified.poolName,
+      dex: verified.dex,
+      verifiedReserveUsd: Math.round(verified.reserveUsd),
+      plannedOrderUsd: Math.round(orderUsd),
+      estAmmImpactPct: Number(impactPct.toFixed(3)),
+      estMax1PctOrderUsd: Math.round(maxSafe),
       source: "CoinGecko API",
-      ts: new Date().toISOString(),
+      cgMode: verified.mode,
+      verifiedAt: verified.verifiedAt,
     });
 
     const rpcCandidates = [
@@ -144,11 +193,12 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         transaction: serialized,
-        message: `TailScope Risk Check (${pool}): $${Math.round(
-          orderUsd
-        ).toLocaleString("en-US")} order = ~${impactPct.toFixed(
-          2
-        )}% AMM impact.`,
+        snapshot: verified,
+        message: `Verified Risk Snapshot (${verified.poolName}, reserve $${Math.round(
+          verified.reserveUsd
+        ).toLocaleString("en-US")}): $${Math.round(orderUsd).toLocaleString(
+          "en-US"
+        )} order = ~${impactPct.toFixed(2)}% estimated AMM impact.`,
       },
       { headers: CORS_HEADERS }
     );
@@ -158,7 +208,7 @@ export async function POST(req: NextRequest) {
         error:
           err instanceof Error
             ? err.message
-            : "Failed to build Solana Action transaction",
+            : "Failed to build Solana Action snapshot transaction",
       },
       { status: 500, headers: CORS_HEADERS }
     );
