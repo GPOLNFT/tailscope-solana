@@ -824,7 +824,7 @@ export function TailScopeTerminal({
 
                     <div className="rounded-xl border border-[#1b2735] bg-[#0d131a] p-4">
                       <div className="text-xs text-slate-400">
-                        Cumulative Fees Earned
+                        Est. Fee Yield (Modeled)
                       </div>
                       <div className="text-xl font-bold font-mono text-emerald-300 mt-1 tabular-nums">
                         +{formatUsd(bt.cumulativeFeesUsd)}

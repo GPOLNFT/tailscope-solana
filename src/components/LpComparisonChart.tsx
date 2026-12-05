@@ -76,7 +76,7 @@ export function LpComparisonChart({ timeline, capitalUsd }: Props) {
         <div className="flex flex-wrap items-center gap-4 text-xs">
           <span className="inline-flex items-center gap-1.5 text-emerald-300 font-medium">
             <span className="h-2 w-4 rounded-full bg-emerald-400" />
-            Net LP Value (Fees - IL)
+            Net LP Value (Est. Fees - IL)
           </span>
           <span className="inline-flex items-center gap-1.5 text-slate-300">
             <span className="h-0.5 w-4 border-t-2 border-dashed border-sky-400" />
