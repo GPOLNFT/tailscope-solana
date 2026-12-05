@@ -631,7 +631,7 @@ export async function getWalletExecutionAudit(
     });
 
     const avgSlippageBps =
-      slippageCount > 0 ? Math.round(slippageSumBps / slippageCount) : 0;
+      slippageCount > 0 ? Math.round(slippageSumBps / slippageCount) : null;
 
     const pnlAttrs = pnlRes?.data.data.attributes;
     const balAttrs = balancesRes?.data.data.attributes;
@@ -656,10 +656,11 @@ export async function getWalletExecutionAudit(
         totalUnrealizedPnlUsd: toNum(pnlAttrs?.total_unrealized_pnl_usd),
         totalTokensTraded: pnlAttrs?.total_tokens || topTokenPnls.length,
         auditedTradeCount: trades.length,
+        benchmarkedTradeCount: slippageCount,
         totalAuditedVolumeUsd,
         totalEstimatedDragUsd,
         averageSlippageBps: avgSlippageBps,
-        executionGrade: gradeFromSlippage(avgSlippageBps),
+        executionGrade: gradeFromSlippage(avgSlippageBps, slippageCount),
         topTokenPnls,
         trades,
         holdingsCount: balAttrs?.total_holdings || 0,
@@ -680,10 +681,11 @@ export async function getWalletExecutionAudit(
         totalUnrealizedPnlUsd: 0,
         totalTokensTraded: 0,
         auditedTradeCount: 0,
+        benchmarkedTradeCount: 0,
         totalAuditedVolumeUsd: 0,
         totalEstimatedDragUsd: 0,
-        averageSlippageBps: 0,
-        executionGrade: "A",
+        averageSlippageBps: null,
+        executionGrade: "N/A",
         topTokenPnls: [],
         trades: [],
         holdingsCount: 0,

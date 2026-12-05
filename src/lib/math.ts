@@ -367,7 +367,17 @@ export function scoreTokenRisk(params: {
   };
 }
 
-export function gradeFromSlippage(avgSlippageBps: number): "A" | "B" | "C" | "D" | "F" {
+export function gradeFromSlippage(
+  avgSlippageBps: number | null,
+  benchmarkedCount = 0
+): "A" | "B" | "C" | "D" | "F" | "N/A" {
+  if (
+    avgSlippageBps === null ||
+    !Number.isFinite(avgSlippageBps) ||
+    benchmarkedCount < 2
+  ) {
+    return "N/A";
+  }
   if (avgSlippageBps >= -15) return "A";
   if (avgSlippageBps >= -45) return "B";
   if (avgSlippageBps >= -95) return "C";

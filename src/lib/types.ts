@@ -157,10 +157,11 @@ export interface WalletAuditResult {
   totalUnrealizedPnlUsd: number;
   totalTokensTraded: number;
   auditedTradeCount: number;
+  benchmarkedTradeCount: number;
   totalAuditedVolumeUsd: number;
   totalEstimatedDragUsd: number;
-  averageSlippageBps: number;
-  executionGrade: "A" | "B" | "C" | "D" | "F";
+  averageSlippageBps: number | null;
+  executionGrade: "A" | "B" | "C" | "D" | "F" | "N/A";
   topTokenPnls: WalletTokenPnl[];
   trades: WalletTradeItem[];
   holdingsCount: number;

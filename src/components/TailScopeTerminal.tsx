@@ -1091,11 +1091,20 @@ export function TailScopeTerminal({
                 <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
                   <div className="rounded-xl border border-[#1b2735] bg-[#0d131a] p-4">
                     <div className="text-xs text-slate-400">Execution Grade</div>
-                    <div className="text-3xl font-black font-mono text-emerald-400 mt-1">
+                    <div
+                      className={`text-3xl font-black font-mono mt-1 ${
+                        walletData.audit.executionGrade === "N/A"
+                          ? "text-slate-400"
+                          : "text-emerald-400"
+                      }`}
+                    >
                       {walletData.audit.executionGrade}
                     </div>
                     <div className="text-[11px] font-mono text-slate-400 mt-1">
-                      Avg delta: {walletData.audit.averageSlippageBps} bps
+                      {walletData.audit.executionGrade === "N/A" ||
+                      walletData.audit.averageSlippageBps === null
+                        ? "N/A – Insufficient Data"
+                        : `Avg delta: ${walletData.audit.averageSlippageBps} bps (${walletData.audit.benchmarkedTradeCount} swaps)`}
                     </div>
                   </div>
 

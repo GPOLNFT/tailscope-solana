@@ -7,6 +7,7 @@ import {
   computePoolVenueMetrics,
   computeRwaPremiumBps,
   evaluateTradeExecution,
+  gradeFromSlippage,
   scoreTokenRisk,
   simulateLpBacktest,
 } from "../math";
@@ -105,5 +106,13 @@ describe("TailScope quantitative risk & LP math", () => {
     const clmmAt20 = computeClmmPositionValue(1000, 2.0, 1 / 1.5, 1.5);
     expect(clmmAt20).toBeCloseTo(clmmAt15, 6);
     expect(clmmAt20).toBeLessThan(1500);
+  });
+
+  it("returns N/A execution grade when benchmarked trade count is insufficient", () => {
+    expect(gradeFromSlippage(null, 0)).toBe("N/A");
+    expect(gradeFromSlippage(0, 0)).toBe("N/A");
+    expect(gradeFromSlippage(0, 1)).toBe("N/A");
+    expect(gradeFromSlippage(0, 2)).toBe("A");
+    expect(gradeFromSlippage(-100, 3)).toBe("D");
   });
 });
