@@ -73,7 +73,7 @@ export function computeClmmPositionValue(
 }
 
 /**
- * Simulates survivorship-bias-free LP performance across historical pool OHLCV candles.
+ * Historical LP Backtest: Fees vs. Impermanent Loss across pool OHLCV candles.
  * Compares 50/50 HODL vs. constant-product (x*y=k) or closed-form CLMM [Pa, Pb] inventory
  * plus estimated volume-share fee yield.
  */

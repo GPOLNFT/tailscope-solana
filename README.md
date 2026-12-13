@@ -10,16 +10,16 @@ TailScope is a deterministic quantitative & risk terminal for Solana's long-tail
 
 ## Core Modules
 
-1. **Survivorship-Bias-Free LP Reality Backtester (`1. LP Backtester & Pool Risk`)**
-   - Simulates `x*y=k` full-range and concentrated CLMM (`2x`, `4x`) LP positions over CoinGecko historical hourly (`72h`) and daily (`30d`) pool OHLCV candles.
-   - Separates **Cumulative Fee Yield** from **Impermanent Loss (IL)** and benchmarks net LP return directly against a **50/50 HODL portfolio**, including Max Drawdown and In-Range occupancy %.
+1. **Historical LP Backtest: Fees vs. Impermanent Loss (`1. LP Backtester & Pool Risk`)**
+   - Simulates `x*y=k` full-range and closed-form CLMM (`2x`, `4x` estimated scenarios) LP positions over CoinGecko historical hourly (`72h`) and daily (`30d`) pool OHLCV candles.
+   - Separates **Estimated Fee Yield (Modeled)** from **Impermanent Loss (IL)** and benchmarks net LP return directly against a **50/50 HODL portfolio**, including Max Drawdown and In-Range occupancy %.
    - Compares **Top Solana LP Venues** across Raydium, Orca, Meteora, and PumpSwap for the selected token (Est. 24h Fee APR, TVL, Volume, Max `<=1%` impact size) and supports 1-click **CSV Export** and shareable pool URLs.
    - Audits base token onchain security (`GT Score`, `GT Verified`, `Mint Authority`, `Freeze Authority`, and Top-10/20/40 holder distribution) and computes **Pre-Trade AMM Price Impact** with `<=1%` and `<=2.5%` safe order caps.
 
-2. **Solana Wallet Execution Quality & Slippage Auditor (`2. Wallet Execution & Slippage Audit`)**
+2. **Solana Wallet Execution Quality & 1h OHLCV Deviation Auditor (`2. Wallet Execution & Slippage Audit`)**
    - Connects directly to any Solana wallet (Phantom, Solflare, Backpack via Solana Wallet Standard) or audits any pasted Solana address.
    - Pulls recent onchain Solana swaps, realized/unrealized token PnLs (including tokenized stocks like `NVDAx`), and portfolio balances.
-   - Benchmarks executed swap prices against historical pool OHLCV candles to score execution in **basis points (bps)**, estimate **USD slippage drag**, assign an **Execution Grade (A–F)**, and export swap-by-swap audit CSVs.
+   - Benchmarks executed swap prices against hourly pool OHLCV candles to score execution in **basis points (bps)**, calculate **Estimated USD deviation from the hourly reference**, assign an **Execution Grade (A–F, or `N/A` when benchmarked trades `< 2`)**, and export swap-by-swap audit CSVs.
 
 3. **Tokenized Assets (RWA) & Long-Tail Matrix (`3. Tokenized Assets (RWA) & Long-Tail Pairs`)**
    - Tracks **Solana Onchain RWA Basis / Premium** (`NVDAx`, `SPCX`, `LLY`, `MU`, `BRK.Bx`) comparing live Solana DEX prices against CoinGecko `/rwas/markets` benchmarks in basis points.

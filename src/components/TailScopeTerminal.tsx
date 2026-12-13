@@ -637,7 +637,7 @@ export function TailScopeTerminal({
                       )}
                     </div>
                     <p className="text-xs text-slate-400 mt-0.5">
-                      Survivorship-bias-free simulation using CoinGecko historical pool OHLCV &amp; constant-product / CLMM IL math.
+                      Historical LP Backtest: Fees vs. Impermanent Loss using CoinGecko pool OHLCV &amp; constant-product / CLMM [Pa, Pb] math.
                     </p>
                   </div>
 
@@ -1108,9 +1108,12 @@ export function TailScopeTerminal({
                     </div>
                   </div>
 
-                  <div className="rounded-xl border border-[#1b2735] bg-[#0d131a] p-4">
+                  <div
+                    className="rounded-xl border border-[#1b2735] bg-[#0d131a] p-4"
+                    title="Estimated USD deviation from the hourly reference (CoinGecko pool OHLCV close)"
+                  >
                     <div className="text-xs text-slate-400">
-                      Est. Execution Drag (vs. 1h)
+                      Est. USD Deviation (1h Ref)
                     </div>
                     <div className="text-xl font-bold font-mono text-amber-300 mt-1 tabular-nums">
                       -{formatUsd(walletData.audit.totalEstimatedDragUsd)}
