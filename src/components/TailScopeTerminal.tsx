@@ -63,7 +63,7 @@ interface BacktestPayload {
 }
 
 const DEFAULT_POOL_ADDRESS = "zxTpi4BtaWX3mgdAPoezkMD1hxx8CdeCfrqXMWvSCLX";
-const PRESET_WALLET = "Gw416WZtWmFACX12L1f3RcSMTygktLgYxTL5GV2uAA3Z";
+const PRESET_WALLET = "4pF8Qxdu2pDjWdx1tzGn7or3dbyVn1DQpqZKJx7ALGzH";
 
 export function TailScopeTerminal({
   initialPool,
@@ -157,18 +157,21 @@ export function TailScopeTerminal({
     []
   );
 
-  const loadWalletAudit = useCallback(async (addr: string) => {
+  const loadWalletAudit = useCallback(async (addr: string, demo = false) => {
     setWalletLoading(true);
     setWalletError(null);
     try {
-      const res = await fetch(
-        `/api/wallet?address=${encodeURIComponent(addr.trim())}`
-      );
+      const qs = new URLSearchParams({ address: addr.trim() });
+      if (demo) qs.set("demo", "1");
+      const res = await fetch(`/api/wallet?${qs.toString()}`);
       const json = await res.json();
       if (!res.ok) {
         setWalletError(json.error || "Failed to audit Solana wallet");
       } else {
         setWalletData(json);
+        if (demo && json.audit?.walletAddress) {
+          setWalletInputOverride(json.audit.walletAddress);
+        }
       }
     } catch {
       setWalletError("Network error while loading wallet audit.");
@@ -303,7 +306,7 @@ export function TailScopeTerminal({
     setActiveTab(tab);
     syncUrl(tab);
     if (tab === "wallet" && !walletData && !walletLoading) {
-      void loadWalletAudit(walletInput);
+      void loadWalletAudit(walletInput, walletInput === PRESET_WALLET);
     }
     if (tab === "rwa" && !rwaData && !rwaLoading) {
       void loadRwas();
@@ -1067,7 +1070,7 @@ export function TailScopeTerminal({
                   type="button"
                   onClick={() => {
                     setWalletInputOverride(PRESET_WALLET);
-                    loadWalletAudit(PRESET_WALLET);
+                    loadWalletAudit(PRESET_WALLET, true);
                   }}
                   className="px-3 py-2 rounded-lg bg-[#090e14] border border-[#1e2c3b] hover:border-emerald-500/40 text-xs font-mono text-slate-300"
                 >

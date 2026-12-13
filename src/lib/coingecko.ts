@@ -463,6 +463,20 @@ export async function getPoolDeepAnalysis(params: {
   }
 }
 
+export async function getFreshActiveSolanaTrader(): Promise<string | null> {
+  try {
+    const { pools } = await getSolanaPools("trending");
+    const topPool = pools[0]?.address;
+    if (!topPool) return null;
+    const tradesRes = await fetchCg<{
+      data: Array<{ attributes: { tx_from_address: string } }>;
+    }>(`/onchain/networks/solana/pools/${topPool}/trades`, 60);
+    return tradesRes.data.data?.[0]?.attributes?.tx_from_address || null;
+  } catch {
+    return null;
+  }
+}
+
 export async function getWalletExecutionAudit(
   walletAddress: string
 ): Promise<{ audit: WalletAuditResult; provenance: ProvenanceInfo }> {
@@ -538,7 +552,7 @@ export async function getWalletExecutionAudit(
     const poolOhlcvMap = new Map<string, OhlcvCandle[]>();
     await Promise.all(
       topPools.map(async (pa) => {
-        const oPath = `/onchain/networks/solana/pools/${pa}/ohlcv/hour?limit=72`;
+        const oPath = `/onchain/networks/solana/pools/${pa}/ohlcv/hour?limit=168`;
         try {
           const oRes = await fetchCg<{
             data: { attributes: { ohlcv_list: number[][] } };
