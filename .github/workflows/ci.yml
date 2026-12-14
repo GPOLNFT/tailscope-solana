@@ -19,7 +19,12 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
           cache: "npm"
-      - run: npm ci
+      - run: |
+          if [ "${{ matrix.node-version }}" = "24" ]; then
+            npm ci
+          else
+            npm install
+          fi
       - run: npm test
       - run: npm run lint
       - run: npm run build
