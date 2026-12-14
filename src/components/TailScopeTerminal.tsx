@@ -812,6 +812,47 @@ export function TailScopeTerminal({
                 </div>
               ) : (
                 <>
+                  {/* 5-Second Verdict Strip */}
+                  {(() => {
+                    const netVsHodlPct =
+                      bt.finalHodlUsd > 0
+                        ? ((bt.finalLpUsd - bt.finalHodlUsd) / bt.finalHodlUsd) * 100
+                        : 0;
+                    const beatHodl = bt.netVsHodlUsd >= 0;
+                    return (
+                      <div
+                        className={`rounded-xl border px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-mono ${
+                          beatHodl
+                            ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-200"
+                            : "border-rose-500/35 bg-rose-500/10 text-rose-200"
+                        }`}
+                      >
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span
+                            className={`px-2 py-0.5 rounded font-semibold uppercase tracking-wide text-[10px] ${
+                              beatHodl
+                                ? "bg-emerald-500/20 text-emerald-300"
+                                : "bg-rose-500/20 text-rose-300"
+                            }`}
+                          >
+                            Verdict
+                          </span>
+                          <span className="font-semibold text-slate-100">
+                            Net LP vs HODL: {netVsHodlPct >= 0 ? "+" : ""}
+                            {netVsHodlPct.toFixed(2)}% ({beatHodl ? "+" : ""}
+                            {formatUsd(bt.netVsHodlUsd)})
+                          </span>
+                          <span className="text-slate-400">
+                            · {beatHodl ? "Fees covered IL" : "IL drag exceeded modeled fees"}
+                          </span>
+                        </div>
+                        <span className="text-slate-300 tabular-nums">
+                          Safe &le;1% Order: {formatUsd(bt.safeMaxOrder1PctUsd)}
+                        </span>
+                      </div>
+                    );
+                  })()}
+
                   <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
                     <div className="rounded-xl border border-[#1b2735] bg-[#0d131a] p-4">
                       <div className="text-xs text-slate-400">
