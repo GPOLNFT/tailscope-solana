@@ -222,37 +222,42 @@ export function TailScopeTerminal({
   useEffect(() => {
     if (loadedBacktestKey === backtestKey && backtestData) return;
     let cancelled = false;
-    const limit = timeframe === "hour" ? 72 : 30;
-    const qs = new URLSearchParams({
-      pool: selectedPoolAddress,
-      timeframe,
-      limit: String(limit),
-      capital: String(capitalUsd),
-      feeBps: String(feeTierBps),
-      range: String(rangeMultiplier),
-    });
-    fetch(`/api/backtest?${qs.toString()}`)
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
-      })
-      .then((json: BacktestPayload) => {
-        if (!cancelled) {
-          setBacktestData(json);
-          setBacktestError(null);
-          setLoadedBacktestKey(backtestKey);
-        }
-      })
-      .catch((err) => {
-        if (!cancelled) {
-          setBacktestError(
-            err instanceof Error ? err.message : "Failed to run backtest."
-          );
-          setLoadedBacktestKey(backtestKey);
-        }
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      const limit = timeframe === "hour" ? 72 : 30;
+      const qs = new URLSearchParams({
+        pool: selectedPoolAddress,
+        timeframe,
+        limit: String(limit),
+        capital: String(capitalUsd),
+        feeBps: String(feeTierBps),
+        range: String(rangeMultiplier),
       });
+      fetch(`/api/backtest?${qs.toString()}`, { signal: controller.signal })
+        .then((res) => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.json();
+        })
+        .then((json: BacktestPayload) => {
+          if (!cancelled) {
+            setBacktestData(json);
+            setBacktestError(null);
+            setLoadedBacktestKey(backtestKey);
+          }
+        })
+        .catch((err) => {
+          if (!cancelled && !(err instanceof DOMException && err.name === "AbortError")) {
+            setBacktestError(
+              err instanceof Error ? err.message : "Failed to run backtest."
+            );
+            setLoadedBacktestKey(backtestKey);
+          }
+        });
+    }, 350);
     return () => {
       cancelled = true;
+      clearTimeout(timer);
+      controller.abort();
     };
   }, [
     selectedPoolAddress,

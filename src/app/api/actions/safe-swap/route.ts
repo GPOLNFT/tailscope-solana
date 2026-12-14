@@ -7,7 +7,7 @@ import {
 } from "@solana/web3.js";
 import { verifySolanaPoolSnapshot } from "@/lib/coingecko";
 import { computeAmmPriceImpactPct, computeMaxSafeOrderUsd } from "@/lib/math";
-import { isValidSolanaAddress } from "@/lib/security";
+import { checkRateLimit, getClientIp, isValidSolanaAddress } from "@/lib/security";
 
 const MEMO_PROGRAM_ID = new PublicKey(
   "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"
@@ -25,6 +25,20 @@ export async function OPTIONS() {
 }
 
 export async function GET(req: NextRequest) {
+  const rl = checkRateLimit(`actions-get:${getClientIp(req.headers)}`, 30, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Rate limit exceeded. Please retry shortly." },
+      {
+        status: 429,
+        headers: {
+          ...CORS_HEADERS,
+          "Retry-After": "60",
+        },
+      }
+    );
+  }
+
   const { searchParams } = new URL(req.url);
   const poolAddress = (
     searchParams.get("poolAddress") || DEFAULT_POOL_ADDRESS
@@ -93,6 +107,20 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const rl = checkRateLimit(`actions-post:${getClientIp(req.headers)}`, 30, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Rate limit exceeded. Please retry shortly." },
+      {
+        status: 429,
+        headers: {
+          ...CORS_HEADERS,
+          "Retry-After": "60",
+        },
+      }
+    );
+  }
+
   try {
     const { searchParams } = new URL(req.url);
     const poolAddress = (
@@ -131,7 +159,7 @@ export async function POST(req: NextRequest) {
     // Re-fetch authoritative pool reserve directly from CoinGecko server-side
     const verified = await verifySolanaPoolSnapshot(poolAddress);
 
-    const account = new PublicKey(body.account);
+    const account = new PublicKey(body.account.trim());
     const impactPct = computeAmmPriceImpactPct(orderUsd, verified.reserveUsd);
     const maxSafe = computeMaxSafeOrderUsd(verified.reserveUsd, 1);
 

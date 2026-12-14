@@ -1,5 +1,7 @@
 # TailScope — Solana Long-Tail LP Backtester, Execution Auditor & RWA Risk Terminal
 
+[![CI](https://github.com/GPOLNFT/tailscope-solana/actions/workflows/ci.yml/badge.svg)](https://github.com/GPOLNFT/tailscope-solana/actions/workflows/ci.yml)
+
 **Track:** Long Tail: Trading & Financial Markets with CoinGecko Data  
 **Live App:** [https://tailscope-solana.vercel.app](https://tailscope-solana.vercel.app/)  
 **Built for:** [Long Tail: A Solana Hackathon](https://superteam.fun/earn/hackathon/long-tail) (1–15 Dec 2026)
@@ -56,7 +58,7 @@ TailScope relies on CoinGecko's Analyst / Onchain API (`src/lib/coingecko.ts`) w
 
 ## Quantitative Math & Verification (`src/lib/math.ts`)
 
-All financial metrics are deterministic and verified by unit tests in `src/lib/__tests__/math.test.ts` (`npx vitest run`):
+All financial metrics are deterministic and verified by unit tests in `src/lib/__tests__/math.test.ts` (`npm test`):
 
 * **Full-Range `x*y=k` Impermanent Loss:** `IL(r) = (2 * sqrt(r) / (1 + r)) - 1` where `r = Close_t / Entry_0` (e.g., `2x` price move = `-5.719%`).
 * **Concentrated Liquidity (`[Pa, Pb]`) Inventory Valuation:** Closed-form CLMM position value `V(r) = L * (1/sqrt(r_c) - 1/sqrt(r_b)) * r + L * (sqrt(r_c) - sqrt(r_a))` clamped to `[Pa, Pb]`, cleanly locking into 100% single-asset exposure outside the range. Concentrated fee yield is explicitly labeled as an *Estimated CLMM Scenario* since CoinGecko OHLCV does not expose tick-level TVL distribution.
@@ -95,8 +97,8 @@ NEXT_PUBLIC_SOLANA_NETWORK=mainnet-beta
 
 ### 4. Run Tests & Development Server
 ```bash
-# Run deterministic quantitative math unit tests
-npx vitest run
+# Run deterministic quantitative math & security unit tests
+npm test
 
 # Start local dev server
 npm run dev

@@ -3,11 +3,16 @@ import { getPoolDeepAnalysis } from "@/lib/coingecko";
 import { checkRateLimit, getClientIp, isValidSolanaAddress } from "@/lib/security";
 
 export async function GET(req: NextRequest) {
-  const rl = checkRateLimit(`backtest:${getClientIp(req.headers)}`, 60, 60_000);
+  const rl = checkRateLimit(`backtest:${getClientIp(req.headers)}`, 120, 60_000);
   if (!rl.allowed) {
     return NextResponse.json(
       { error: "Rate limit exceeded. Please retry shortly." },
-      { status: 429 }
+      {
+        status: 429,
+        headers: {
+          "Retry-After": "60",
+        },
+      }
     );
   }
 
