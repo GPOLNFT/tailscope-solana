@@ -16,9 +16,24 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://tailscope-solana.vercel.app"),
   title: "TailScope | Solana Long-Tail LP Backtester & Execution Risk Terminal",
   description:
     "Deterministic LP backtester, wallet swap execution auditor, and tokenized RWA liquidity risk workbench on Solana, powered by CoinGecko API.",
+  openGraph: {
+    title: "TailScope | Solana Long-Tail LP Backtester & Execution Risk Terminal",
+    description:
+      "Check real LP fees vs. Impermanent Loss, audit DEX execution vs. 1h OHLCV, and size Solana & tokenized RWA trades safely with CoinGecko data.",
+    url: "https://tailscope-solana.vercel.app/",
+    siteName: "TailScope",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "TailScope | Solana Long-Tail Quant & Risk Terminal",
+    description:
+      "Deterministic LP backtester, 1h OHLCV wallet execution auditor & RWA spread tracker on Solana, powered by CoinGecko API.",
+  },
 };
 
 export default function RootLayout({

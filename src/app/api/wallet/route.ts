@@ -3,16 +3,25 @@ import {
   getFreshActiveSolanaTrader,
   getWalletExecutionAudit,
 } from "@/lib/coingecko";
+import { checkRateLimit, getClientIp, isValidSolanaAddress } from "@/lib/security";
 
 const DEFAULT_SAMPLE_WALLET = "4pF8Qxdu2pDjWdx1tzGn7or3dbyVn1DQpqZKJx7ALGzH";
 
 export async function GET(req: NextRequest) {
+  const rl = checkRateLimit(`wallet:${getClientIp(req.headers)}`, 45, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Rate limit exceeded. Please retry shortly." },
+      { status: 429 }
+    );
+  }
+
   const { searchParams } = new URL(req.url);
   const rawAddress = searchParams.get("address");
   const isDemo = searchParams.get("demo") === "1" || !rawAddress;
   const address = (rawAddress || DEFAULT_SAMPLE_WALLET).trim();
 
-  if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(address)) {
+  if (!isValidSolanaAddress(address)) {
     return NextResponse.json(
       { error: "Invalid Solana wallet address format." },
       { status: 400 }

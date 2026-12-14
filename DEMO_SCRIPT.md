@@ -11,7 +11,7 @@
 - **Voiceover:** "TailScope pulls historical pool OHLCV from CoinGecko, simulates `x*y=k` and concentrated CLMM positions, and compares cumulative fees minus Impermanent Loss directly against a 50/50 HODL benchmark. Below, it inspects CoinGecko's onchain token info—mint/freeze authorities, GT Score, and Top-10 holder concentration—and computes your max safe order size for <=1% price impact."
 
 ## 1:15 – 1:50 | Module 2: Solana Execution & Pre-Trade Attestation
-- **Action:** Use the **Pre-Trade Liquidity Sizing** slider, click **"Snap to 1% Safe Cap"**, and click **"Sign Solana Memo Check"** (or show the **Copy Solana Blink URL** / Jupiter route). Then switch to **Tab 2: Wallet Execution & Slippage Audit** and click **Demo Active Trader** (or connect Phantom).
+- **Action:** Use the **Pre-Trade Liquidity Sizing** slider, click **"Snap to 1% Safe Cap"**, and click **"Sign Verified Risk Snapshot"** (or show the **Copy Blink URL** / Jupiter route). Then switch to **Tab 2: Wallet Execution & Slippage Audit** and click **Demo Active Trader** (or connect Phantom).
 - **Voiceover:** "Users can sign an onchain Solana Action Memo attesting their risk cap before routing via Jupiter. In the Wallet Execution Auditor, TailScope pulls a Solana wallet's swaps, realized PnL—including tokenized stocks like NVDAx—and benchmarks every swap against hourly pool OHLCV candles to calculate estimated USD deviation from the hourly reference in basis points."
 
 ## 1:50 – 2:30 | Module 3: RWA & Long-Tail Matrix + Closing

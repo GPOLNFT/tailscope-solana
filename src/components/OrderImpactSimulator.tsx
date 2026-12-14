@@ -179,6 +179,7 @@ export function OrderImpactSimulator({ pool }: { pool: PoolSummary }) {
         </div>
         <input
           type="range"
+          aria-label="Planned order size in USD"
           min={100}
           max={Math.max(5000, Math.round(safe25Pct * 3))}
           step={50}

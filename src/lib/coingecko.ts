@@ -86,10 +86,19 @@ async function fetchCg<T>(
       endpoint: path,
     };
   }
+  if (existing && existing.expiresAt <= now) {
+    cache.delete(cacheKey);
+  }
+  if (cache.size > 250) {
+    for (const [k, entry] of cache) {
+      if (entry.expiresAt <= now) cache.delete(k);
+    }
+  }
 
   const url = `${baseUrl}${path}`;
   const res = await fetch(url, {
     headers,
+    signal: AbortSignal.timeout(8000),
     next: { revalidate: ttlSeconds },
   });
 

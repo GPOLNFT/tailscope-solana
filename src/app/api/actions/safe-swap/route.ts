@@ -7,6 +7,7 @@ import {
 } from "@solana/web3.js";
 import { verifySolanaPoolSnapshot } from "@/lib/coingecko";
 import { computeAmmPriceImpactPct, computeMaxSafeOrderUsd } from "@/lib/math";
+import { isValidSolanaAddress } from "@/lib/security";
 
 const MEMO_PROGRAM_ID = new PublicKey(
   "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"
@@ -18,10 +19,6 @@ const CORS_HEADERS = {
   "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, Authorization, Accept-Encoding",
 };
-
-function isValidSolanaAddress(addr: string): boolean {
-  return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(addr);
-}
 
 export async function OPTIONS() {
   return new NextResponse(null, { status: 204, headers: CORS_HEADERS });
@@ -114,8 +111,17 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const body = (await req.json()) as { account?: string };
-    if (!body.account || !isValidSolanaAddress(body.account)) {
+    let body: { account?: string };
+    try {
+      body = (await req.json()) as { account?: string };
+    } catch {
+      return NextResponse.json(
+        { error: "Invalid JSON request body." },
+        { status: 400, headers: CORS_HEADERS }
+      );
+    }
+
+    if (!body?.account || !isValidSolanaAddress(body.account)) {
       return NextResponse.json(
         { error: "Missing or invalid Solana account public key." },
         { status: 400, headers: CORS_HEADERS }
