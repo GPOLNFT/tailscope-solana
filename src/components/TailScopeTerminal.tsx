@@ -349,7 +349,7 @@ export function TailScopeTerminal({
     <div className="min-h-screen flex flex-col">
       {/* Top Header */}
       <header className="sticky top-0 z-30 border-b border-[#192431] bg-[#070b0f]/95 backdrop-blur-md">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-[72px] flex items-center justify-between gap-4">
           <TailScopeLogo />
 
           <div className="flex items-center gap-2.5">
@@ -402,56 +402,56 @@ export function TailScopeTerminal({
         </div>
 
         {/* Navigation Tabs */}
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 flex items-center gap-1 overflow-x-auto border-t border-[#121b25]">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 flex items-center gap-1.5 overflow-x-auto border-t border-[#121b25]">
           <button
             type="button"
             onClick={() => openTab("backtest")}
-            className={`inline-flex items-center gap-2 px-4 py-3 text-xs font-medium border-b-2 transition whitespace-nowrap ${
+            className={`inline-flex items-center gap-2.5 px-4 sm:px-5 py-3.5 text-sm font-semibold border-b-2 transition whitespace-nowrap ${
               activeTab === "backtest"
-                ? "border-emerald-400 text-emerald-300"
-                : "border-transparent text-slate-400 hover:text-slate-200"
+                ? "border-emerald-400 text-emerald-300 bg-emerald-500/8"
+                : "border-transparent text-slate-400 hover:text-slate-200 hover:bg-white/[0.02]"
             }`}
           >
-            <BarChart3 className="w-4 h-4" />
+            <BarChart3 className="w-[18px] h-[18px]" />
             1. LP Backtester &amp; Pool Risk
           </button>
 
           <button
             type="button"
             onClick={() => openTab("wallet")}
-            className={`inline-flex items-center gap-2 px-4 py-3 text-xs font-medium border-b-2 transition whitespace-nowrap ${
+            className={`inline-flex items-center gap-2.5 px-4 sm:px-5 py-3.5 text-sm font-semibold border-b-2 transition whitespace-nowrap ${
               activeTab === "wallet"
-                ? "border-emerald-400 text-emerald-300"
-                : "border-transparent text-slate-400 hover:text-slate-200"
+                ? "border-emerald-400 text-emerald-300 bg-emerald-500/8"
+                : "border-transparent text-slate-400 hover:text-slate-200 hover:bg-white/[0.02]"
             }`}
           >
-            <Wallet className="w-4 h-4" />
+            <Wallet className="w-[18px] h-[18px]" />
             2. Wallet Execution &amp; Slippage Audit
           </button>
 
           <button
             type="button"
             onClick={() => openTab("rwa")}
-            className={`inline-flex items-center gap-2 px-4 py-3 text-xs font-medium border-b-2 transition whitespace-nowrap ${
+            className={`inline-flex items-center gap-2.5 px-4 sm:px-5 py-3.5 text-sm font-semibold border-b-2 transition whitespace-nowrap ${
               activeTab === "rwa"
-                ? "border-emerald-400 text-emerald-300"
-                : "border-transparent text-slate-400 hover:text-slate-200"
+                ? "border-emerald-400 text-emerald-300 bg-emerald-500/8"
+                : "border-transparent text-slate-400 hover:text-slate-200 hover:bg-white/[0.02]"
             }`}
           >
-            <Coins className="w-4 h-4" />
+            <Coins className="w-[18px] h-[18px]" />
             3. Tokenized Assets (RWA) &amp; Long-Tail Pairs
           </button>
 
           <button
             type="button"
             onClick={() => openTab("guide")}
-            className={`inline-flex items-center gap-2 px-4 py-3 text-xs font-medium border-b-2 transition whitespace-nowrap ${
+            className={`inline-flex items-center gap-2.5 px-4 sm:px-5 py-3.5 text-sm font-semibold border-b-2 transition whitespace-nowrap ${
               activeTab === "guide"
-                ? "border-emerald-400 text-emerald-300"
-                : "border-transparent text-slate-400 hover:text-slate-200"
+                ? "border-emerald-400 text-emerald-300 bg-emerald-500/8"
+                : "border-transparent text-slate-400 hover:text-slate-200 hover:bg-white/[0.02]"
             }`}
           >
-            <HelpCircle className="w-4 h-4" />
+            <HelpCircle className="w-[18px] h-[18px]" />
             4. How to Use
           </button>
         </div>
@@ -460,21 +460,13 @@ export function TailScopeTerminal({
       {/* Main Content */}
       <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6">
         {/* 1-Sentence Plain-English Value Proposition */}
-        <div className="mb-5 rounded-xl border border-[#1b2735] bg-[#0b1118] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="mb-5 rounded-xl border border-[#1b2735] bg-[#0b1118] px-4 py-3">
           <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
             <span className="font-semibold text-emerald-300">
               Headline APRs on Solana pools lie.
             </span>{" "}
             TailScope shows your real LP return after Impermanent Loss, audits wallet swap execution, and sizes safe order caps before you commit capital.
           </p>
-          <button
-            type="button"
-            onClick={() => openTab("guide")}
-            className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#121c27] hover:bg-[#192736] border border-[#243445] text-xs font-medium text-slate-200 transition"
-          >
-            <HelpCircle className="w-3.5 h-3.5 text-emerald-400" />
-            How It Works &amp; Methodology
-          </button>
         </div>
 
         {activeProvenance?.mode === "fallback" && (

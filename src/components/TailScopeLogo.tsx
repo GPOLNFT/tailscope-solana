@@ -2,12 +2,12 @@ import React from "react";
 
 export function TailScopeLogo() {
   return (
-    <div className="flex items-center gap-2.5 select-none">
+    <div className="flex items-center gap-3 select-none">
       <svg
         xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 64 64"
         fill="none"
-        className="h-9 w-9 shrink-0 drop-shadow-[0_0_12px_rgba(16,185,129,0.28)]"
+        className="h-11 w-11 shrink-0 drop-shadow-[0_0_14px_rgba(16,185,129,0.32)]"
         aria-hidden="true"
       >
         <defs>
@@ -52,15 +52,15 @@ export function TailScopeLogo() {
       </svg>
 
       <div>
-        <div className="flex items-center gap-2 leading-none">
-          <span className="font-bold tracking-tight text-lg text-white">
+        <div className="flex items-center gap-2.5 leading-none">
+          <span className="font-bold tracking-tight text-xl sm:text-2xl text-white">
             Tail<span className="text-emerald-400">Scope</span>
           </span>
-          <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/12 text-emerald-300 border border-emerald-500/30">
+          <span className="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/12 text-emerald-300 border border-emerald-500/30">
             Solana Quant Terminal
           </span>
         </div>
-        <p className="text-[11px] text-slate-400 mt-0.5 hidden md:block">
+        <p className="text-xs text-slate-400 mt-1 hidden md:block">
           LP Reality Backtester · Swap Execution Auditor · RWA Risk Sizing
         </p>
       </div>
