@@ -135,6 +135,17 @@ Simple 3-step quick-start guide, plain-English glossary, and read-only safety gu
 
 ---
 
+## What's Next
+
+TailScope today helps Solana traders and LPs verify pool returns, swap costs, and RWA spreads before committing capital. Next, we plan to evolve it into an everyday pre-trade companion:
+
+* **Instant Position Alerts:** Notify LPs when a concentrated pool moves out of range or when Impermanent Loss begins eroding fee gains.
+* **Live Pool Rebalance Planner:** Show clear, one-click range adjustments so LPs can compare staying put vs. rebalancing before paying gas or swap fees.
+* **Portfolio-Wide LP Tracking:** Track multiple active Solana LP positions in one clean view, showing true net profit after IL and execution costs.
+* **Deeper RWA & Market Hours Context:** Highlight stock market open/close windows alongside onchain RWA spreads so users immediately see why a tokenized equity trades at a premium or discount.
+
+---
+
 ## License
 
 This project is licensed under the [MIT License](LICENSE).
