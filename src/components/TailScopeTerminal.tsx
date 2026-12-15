@@ -459,6 +459,24 @@ export function TailScopeTerminal({
 
       {/* Main Content */}
       <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6">
+        {/* 1-Sentence Plain-English Value Proposition */}
+        <div className="mb-5 rounded-xl border border-[#1b2735] bg-[#0b1118] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            <span className="font-semibold text-emerald-300">
+              Headline APRs on Solana pools lie.
+            </span>{" "}
+            TailScope shows your real LP return after Impermanent Loss, audits wallet swap execution, and sizes safe order caps before you commit capital.
+          </p>
+          <button
+            type="button"
+            onClick={() => openTab("guide")}
+            className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#121c27] hover:bg-[#192736] border border-[#243445] text-xs font-medium text-slate-200 transition"
+          >
+            <HelpCircle className="w-3.5 h-3.5 text-emerald-400" />
+            How It Works &amp; Methodology
+          </button>
+        </div>
+
         {activeProvenance?.mode === "fallback" && (
           <div className="mb-5 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs text-amber-200">
             <div className="flex items-center gap-2">

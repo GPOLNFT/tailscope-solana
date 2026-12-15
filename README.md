@@ -7,6 +7,8 @@
 **Demo Video:** [https://www.youtube.com/watch?v=xN2evpQZB1w](https://www.youtube.com/watch?v=xN2evpQZB1w)  
 **Built for:** [Long Tail: A Solana Hackathon](https://superteam.fun/earn/hackathon/long-tail) (1–15 Dec 2026)
 
+> **Headline APRs on Solana pools lie.** TailScope shows your real LP return after Impermanent Loss, audits wallet swap execution, and sizes safe order caps before you commit capital.
+
 TailScope is a deterministic quantitative & risk terminal for Solana's long-tail DEX pools and tokenized real-world assets (RWAs). Instead of chasing misleading headline APRs or guessing liquidity depth on thinly traded Solana pairs, TailScope combines CoinGecko Analyst onchain market history with Solana wallet execution and Actions/Blinks so traders and LPs can verify every number before committing capital.
 
 ---
