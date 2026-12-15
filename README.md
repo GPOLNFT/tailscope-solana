@@ -4,7 +4,7 @@
 
 **Track:** Long Tail: Trading & Financial Markets with CoinGecko Data  
 **Live App:** [https://tailscope-solana.vercel.app](https://tailscope-solana.vercel.app/)  
-**Demo Video:** [https://www.youtube.com/watch?v=xN2evpQZB1w](https://www.youtube.com/watch?v=xN2evpQZB1w)  
+**Demo Video:** [https://www.youtube.com/watch?v=fxZT_fUjjPw](https://www.youtube.com/watch?v=fxZT_fUjjPw)  
 **Built for:** [Long Tail: A Solana Hackathon](https://superteam.fun/earn/hackathon/long-tail) (1–15 Dec 2026)
 
 > **Headline APRs on Solana pools lie.** TailScope shows your real LP return after Impermanent Loss, audits wallet swap execution, and sizes safe order caps before you commit capital.
