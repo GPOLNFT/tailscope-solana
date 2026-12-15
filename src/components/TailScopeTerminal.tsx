@@ -348,7 +348,7 @@ export function TailScopeTerminal({
   return (
     <div className="min-h-screen flex flex-col">
       {/* Top Header */}
-      <header className="sticky top-0 z-30 border-b border-[#192431] bg-[#070b0f]/95 backdrop-blur-md">
+      <header className="border-b border-[#192431] bg-[#070b0f]">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-[72px] flex items-center justify-between gap-4">
           <TailScopeLogo />
 
@@ -748,9 +748,9 @@ export function TailScopeTerminal({
                   </div>
                 )}
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
                   <div>
-                    <label className="block text-slate-400 mb-1">
+                    <label className="block text-xs font-medium text-slate-300 mb-1.5">
                       LP Capital (USD)
                     </label>
                     <input
@@ -761,12 +761,12 @@ export function TailScopeTerminal({
                       onChange={(e) =>
                         setCapitalUsd(Math.max(100, Number(e.target.value) || 1000))
                       }
-                      className="w-full bg-[#070b0f] border border-[#1e2c3b] rounded-lg px-3 py-2 font-mono text-slate-100 focus:outline-none focus:border-emerald-500"
+                      className="w-full bg-[#070b0f] border border-[#1e2c3b] rounded-lg px-3.5 py-2.5 text-sm font-mono text-slate-100 focus:outline-none focus:border-emerald-500"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-slate-400 mb-1">
+                    <label className="block text-xs font-medium text-slate-300 mb-1.5">
                       Backtest Window
                     </label>
                     <select
@@ -774,7 +774,7 @@ export function TailScopeTerminal({
                       onChange={(e) =>
                         setTimeframe(e.target.value === "day" ? "day" : "hour")
                       }
-                      className="w-full bg-[#070b0f] border border-[#1e2c3b] rounded-lg px-3 py-2 font-mono text-slate-100 focus:outline-none focus:border-emerald-500"
+                      className="w-full bg-[#070b0f] border border-[#1e2c3b] rounded-lg px-3.5 py-2.5 text-sm font-mono text-slate-100 focus:outline-none focus:border-emerald-500"
                     >
                       <option value="hour">72 Hours (Hourly)</option>
                       <option value="day">30 Days (Daily)</option>
@@ -782,13 +782,13 @@ export function TailScopeTerminal({
                   </div>
 
                   <div>
-                    <label className="block text-slate-400 mb-1">
+                    <label className="block text-xs font-medium text-slate-300 mb-1.5">
                       Assumed Pool Fee Tier
                     </label>
                     <select
                       value={feeTierBps}
                       onChange={(e) => setFeeTierBps(Number(e.target.value))}
-                      className="w-full bg-[#070b0f] border border-[#1e2c3b] rounded-lg px-3 py-2 font-mono text-slate-100 focus:outline-none focus:border-emerald-500"
+                      className="w-full bg-[#070b0f] border border-[#1e2c3b] rounded-lg px-3.5 py-2.5 text-sm font-mono text-slate-100 focus:outline-none focus:border-emerald-500"
                     >
                       <option value={10}>0.10% (10 bps · Tight)</option>
                       <option value={20}>0.20% (20 bps · Dynamic/Meteora)</option>
@@ -799,13 +799,13 @@ export function TailScopeTerminal({
                   </div>
 
                   <div>
-                    <label className="block text-slate-400 mb-1">
+                    <label className="block text-xs font-medium text-slate-300 mb-1.5">
                       Liquidity Range Mode
                     </label>
                     <select
                       value={rangeMultiplier}
                       onChange={(e) => setRangeMultiplier(Number(e.target.value))}
-                      className="w-full bg-[#070b0f] border border-[#1e2c3b] rounded-lg px-3 py-2 font-mono text-slate-100 focus:outline-none focus:border-emerald-500"
+                      className="w-full bg-[#070b0f] border border-[#1e2c3b] rounded-lg px-3.5 py-2.5 text-sm font-mono text-slate-100 focus:outline-none focus:border-emerald-500"
                     >
                       <option value={1}>Full Range (x*y=k)</option>
                       <option value={2}>2x Est. CLMM Scenario (±50%)</option>
